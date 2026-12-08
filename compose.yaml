@@ -1,0 +1,18 @@
+# Deploy: put this file (and optionally a .env, see .env.example) in a folder on the server, then
+#   docker compose up -d
+#   docker compose exec library library-passwd <name>     # create the two accounts; asks for a password
+# The database and cached covers are written to ./data next to this file.
+services:
+  library:
+    image: ${LIBRARY_IMAGE:-ghcr.io/senahmet/the-library:latest}
+    container_name: the-library
+    restart: unless-stopped
+    ports:
+      # Behind a reverse proxy on the same machine, set LIBRARY_BIND=127.0.0.1 so only the proxy can reach it.
+      - "${LIBRARY_BIND:-0.0.0.0}:${LIBRARY_PORT:-3001}:3001"
+    environment:
+      TRUST_PROXY: ${TRUST_PROXY:-}            # e.g. "uniquelocal" behind Caddy/nginx/Traefik
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}    # "true" once the site is served over HTTPS
+      SESSION_DAYS: ${SESSION_DAYS:-30}
+    volumes:
+      - ${LIBRARY_DATA:-./data}:/data

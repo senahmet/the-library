@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Library</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1a0f09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="stage"></div>
+<div id="vig"></div>
+<div id="cross"></div>
+<div id="mode" class="sc" hidden></div>
+<div id="tip"><div class="t"></div><div class="a"></div></div>
+<nav id="qmenu" hidden>
+  <button class="qbtn" id="qBtn" aria-haspopup="true" aria-expanded="false" data-tt="Menu" title="Menu" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="qlist paper" id="qList" hidden>
+    <button data-q="cat" data-t="Catalogue">Catalogue</button>
+    <button data-q="art" data-t="Articles">Articles</button>
+    <button data-q="shelves" data-t="Shelves">Shelves</button>
+    <button data-q="settings" data-t="Settings">Settings</button>
+    <button data-q="ins" data-t="View insights">View insights</button>
+    <button data-q="out" data-t="Sign out">Sign out</button>
+  </div>
+</nav>
+
+<div id="intro">
+  <div class="plate">
+    <div class="kick sc" data-t="A private collection">A private collection</div>
+    <h1 data-t="The Library">The Library</h1>
+    <p class="sub" data-t="Walk the stacks, take down a volume, sit at the desk to keep the catalogue.">Walk the stacks, take down a volume, sit at the desk to keep the catalogue.</p>
+    <div class="rule"></div>
+    <dl class="hints">
+      <dt class="sc">W A S D · ↑ ↓ ← →</dt><dd data-t="walk the corridor">walk the corridor</dd>
+      <dt class="sc" data-t="Mouse">Mouse</dt><dd data-t="look around (or drag in cursor mode)">look around (or drag in cursor mode)</dd>
+      <dt class="sc" data-t="Right-click">Right-click</dt><dd data-t="switch between looking and a free cursor">switch between looking and a free cursor</dd>
+      <dt class="sc" data-t="Left-click">Left-click</dt><dd data-t="in cursor mode, take down a book or use the laptop">in cursor mode, take down a book or use the laptop</dd>
+    </dl>
+    <form id="login" class="login" hidden>
+      <label><span class="sc" data-t="Name">Name</span><input name="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label><span class="sc" data-t="Password">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="enter" data-t="Sign in">Sign in</button>
+    </form>
+    <button class="enter" id="enter" disabled data-t="Enter the library">Enter the library</button>
+    <div class="load" id="load">Lighting the lamps…</div>
+  </div>
+</div>
+
+<div id="laptop" class="ov" hidden>
+  <div class="lap">
+    <div class="scr paper">
+    <div class="lapcap sc"><span class="cam"></span><span>◆</span><span>Ex Libris</span><span>◆</span></div>
+      <div class="shead" id="mainHead">
+        <div class="crest"><span data-t="The Catalogue">The Catalogue</span> <i data-t="of the library">of the library</i></div>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="fav" aria-selected="false" hidden><span class="st">★</span><span data-t="Favorites">Favorites</span></button>
+          <button role="tab" data-tab="cat" aria-selected="true" data-t="Catalogue">Catalogue</button>
+          <button role="tab" data-tab="art" aria-selected="false" data-t="Articles">Articles</button>
+          <button role="tab" data-tab="shelves" aria-selected="false" data-t="Shelves">Shelves</button>
+        </div>
+        <div class="hacts">
+          <button class="ic" id="gearBtn" data-tt="Settings" title="Settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+          <button class="ic lapClose" data-tt="Close the laptop and stand up" title="Close the laptop and stand up" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <div class="setHead" id="setHead" hidden>
+        <button class="btn sm" id="setBack">← <span data-t="Back to the catalogue">Back to the catalogue</span></button>
+        <h2 data-t="Settings">Settings</h2>
+        <button class="ic lapClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <section class="pane" id="pane-fav" hidden><p class="count" id="favCount"></p><div id="favTable"></div></section>
+      <section class="pane" id="pane-cat">
+        <div class="tool">
+          <label class="fl grow"><span data-t="Search">Search</span><input class="in" id="q" type="search" data-tp="Title, author, genre, publisher or notes" placeholder="Title, author, genre, publisher or notes"></label>
+          <label class="fl"><span data-t="Category">Category</span><select class="in" id="fCat"></select></label>
+          <label class="fl"><span data-t="Status">Status</span><select class="in" id="fStat"></select></label>
+          <button class="btn solid" id="addBook" data-t="Add book">Add book</button>
+        </div>
+        <p class="count" id="catCount"></p><div id="catTable"></div>
+      </section>
+      <section class="pane" id="pane-art" hidden>
+        <div class="tool">
+          <label class="fl grow"><span data-t="Search">Search</span><input class="in" id="aq" type="search" data-tp="Title, authors, publication or notes" placeholder="Title, authors, publication or notes"></label>
+          <label class="fl"><span data-t="Status">Status</span><select class="in" id="aStat"></select></label>
+          <button class="btn solid" id="addArt" data-t="Add article">Add article</button>
+        </div>
+        <p class="count" id="artCount"></p><div id="artTable"></div>
+      </section>
+      <section class="pane" id="pane-shelves" hidden></section>
+      <section class="pane" id="pane-settings" hidden></section>
+    </div>
+  </div>
+</div>
+
+<div id="details" class="ov" hidden><article class="card paper" id="card"></article></div>
+<div id="insights" class="ov" hidden><div class="insCard"><img id="insImg" alt="Reading almanac"><button class="ic" id="insClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>
+<div id="toast"></div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
