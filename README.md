@@ -48,6 +48,12 @@ Inside the container the app also reads `PORT` (3001), `HOST` (0.0.0.0) and `LIB
 `library.example.com { reverse_proxy 127.0.0.1:3001 }`), then set `LIBRARY_BIND=127.0.0.1`, `TRUST_PROXY=uniquelocal`
 and `COOKIE_SECURE=true`.
 
+### Homelab (Traefik)
+
+`compose.traefik.yaml` is the variant running on the apps VM in `/root/www/library`: no host port, joined to the external
+`proxy` network with Traefik labels for `library.ahmdev.com` (entrypoint `web`; Cloudflare terminates HTTPS), and a
+Watchtower label so new `:latest` images from CI are deployed automatically.
+
 ### Updating
 
 ```sh

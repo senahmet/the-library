@@ -48,6 +48,11 @@ Run `npx tsc --noEmit` and `npm test` before committing.
   - `library-passwd` (`docker/library-passwd.sh`) also runs as `node`, so SQLite files are never root-owned.
 - `compose.yaml` maps the host folder `${LIBRARY_DATA:-./data}` to `/data`. All knobs are env vars with defaults; see `.env.example` and the README table.
 - `.github/workflows/docker.yml` builds amd64+arm64 and pushes to GHCR on `main` and `v*` tags.
+- **Live deployment:** apps VM (192.168.1.60, ssh host `docker-claude`, or `apps-ts` via Tailscale; use `sudo docker`).
+  - Stack folder: `/root/www/library` (`compose.yaml` = this repo's `compose.traefik.yaml`). Data is in `./data` there.
+  - Traefik network `proxy`, entrypoint `web`, host `library.ahmdev.com`.
+  - Public path: Cloudflare tunnel → infra VM Traefik (catch-all) → apps VM Traefik → container.
+  - Watchtower (label-enabled) redeploys when CI pushes a new `:latest`. So a push to `main` deploys.
 - Production static serving: `/assets/*` immutable for 1 year, `index.html` no-cache.
 
 ## Conventions

@@ -1,0 +1,32 @@
+# Homelab deployment (apps VM, /root/www/library): reached only through Traefik on the external "proxy" network,
+# no host port. Public path: Cloudflare tunnel -> infra VM Traefik (catch-all) -> apps VM Traefik -> this container.
+#   docker compose up -d
+#   docker compose exec library library-passwd <name>
+# Data (library.db, covers) lives in ./data next to this file.
+services:
+  library:
+    image: ${LIBRARY_IMAGE:-ghcr.io/senahmet/the-library:latest}
+    container_name: the-library
+    restart: unless-stopped
+    environment:
+      # Requests pass through cloudflared and two Traefiks, all on private addresses: trust their X-Forwarded-*
+      # so sign-in throttling sees the visitor's address and the cookie is marked Secure (Cloudflare serves HTTPS).
+      TRUST_PROXY: ${TRUST_PROXY:-loopback, uniquelocal}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      SESSION_DAYS: ${SESSION_DAYS:-30}
+    volumes:
+      - ${LIBRARY_DATA:-./data}:/data
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.library.rule=Host(`${LIBRARY_HOST:-library.ahmdev.com}`)
+      - traefik.http.routers.library.entrypoints=web
+      - traefik.http.services.library.loadbalancer.server.port=3001
+      # Watchtower (label-enabled on this VM) pulls new :latest images that CI pushes to GHCR.
+      - com.centurylinklabs.watchtower.enable=true
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
