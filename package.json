@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node --watch --disable-warning=ExperimentalWarning server/index.ts",
+    "dev:api": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.ts",
     "dev:web": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",

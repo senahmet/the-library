@@ -1,4 +1,4 @@
-// ISBN lookup (Open Library, through the server) and barcode reading from a photo (the browser's BarcodeDetector).
+// ISBN lookup (Open Library, then Google Books if configured, through the server) and barcode reading from a photo (the browser's BarcodeDetector).
 import { isbnValid } from '../shared/schema.ts';
 import { api } from './api.ts';
 import { t } from './settings.ts';
@@ -12,17 +12,31 @@ export async function lookupISBN(f: HTMLFormElement, raw: string, onFilled: () =
   say(f, '', t('Looking up {i}…', { i: isbn }));
   try {
     const r = await api('/isbn/' + isbn, { timeout: 40_000 });
-    if (!r.found) { say(f, 'err', t('Open Library has no record of this ISBN. Fill in the details by hand.')); return; }
-    const setF = (n: string, v: unknown) => { const el: any = f.querySelector(`[name=${n}]`); if (el && v) el.value = v; };
+    const triedGoogle = (r.searched || ['openlibrary']).includes('googlebooks');
+    if (!r.found) {
+      say(f, 'err', triedGoogle ? t('Neither Open Library nor Google Books has a record of this ISBN. Fill in the details by hand.')
+        : t('Open Library has no record of this ISBN. Fill in the details by hand.'));
+      return;
+    }
+    // A field the previous lookup filled is replaced, or emptied if this book has nothing for it;
+    // a field typed by hand is only replaced when the lookup has a value for it.
+    const prev = new Set((f.dataset.lookupFilled || '').split(',').filter(Boolean)), filled: string[] = [];
+    const setF = (n: string, v: unknown) => {
+      const el: any = f.querySelector(`[name=${n}]`); if (!el) return;
+      if (v) { el.value = v; filled.push(n); } else if (prev.has(n)) el.value = '';
+    };
     setF('title', r.title); setF('author', r.author); setF('publisher', r.publisher); setF('year', r.year); setF('pages', r.pages);
     setF('language', r.language); setF('genre', r.genre); setF('description', r.description);
-    const cover = f.querySelector('[name=cover]') as HTMLInputElement;
-    if (r.cover && !cover.value) {
-      cover.value = r.cover;
-      const url = f.querySelector('.cvUrl') as HTMLInputElement; url.value = ''; url.placeholder = t('Cover from Open Library');
+    const cover = f.querySelector('[name=cover]') as HTMLInputElement, url = f.querySelector('.cvUrl') as HTMLInputElement;
+    const lookupCover = !cover.value || cover.value.startsWith('/api/covers/'); // empty, or from an earlier lookup
+    if (lookupCover) {
+      cover.value = r.cover || '';
+      url.value = ''; url.placeholder = r.cover ? t('Cover from ISBN lookup') : 'https://…';
     }
+    f.dataset.lookupFilled = filled.join(',');
     onFilled();
-    say(f, 'ok', t('Found on Open Library — please check the details before saving.'));
+    say(f, 'ok', r.source === 'googlebooks' ? t('Found on Google Books — please check the details before saving.')
+      : t('Found on Open Library — please check the details before saving.'));
   } catch (e: any) {
     say(f, 'err', e.status === 0 ? t('ISBN lookup needs the library server, which could not be reached.')
       : e.code === 'rate_limited' ? t('Too many lookups just now — try again in a minute.')

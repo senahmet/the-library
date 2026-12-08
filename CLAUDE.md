@@ -37,7 +37,8 @@ Run `npx tsc --noEmit` and `npm test` before committing.
   - Sign-in is throttled to 10 failures per IP per 15 minutes, in memory.
 - **The frontend** (`src/main.ts` boot) calls `GET /api/me` first. On 401 it shows the sign-in form on the intro plate (`#login`).
   - A 401 later in a session reloads the page (`src/api.ts`).
-- **ISBN lookup** uses Open Library (`server/isbn.ts`). Covers are cached to `data/covers/<isbn>.jpg` and served from `/api/covers/` behind auth.
+- **ISBN lookup** uses Open Library (`server/isbn.ts`), falling back to Google Books when `GOOGLE_BOOKS_API_KEY` is set
+  (also for a missing cover/description). `npm run dev` reads `.env`. Covers are cached to `data/covers/<isbn>.jpg` and served from `/api/covers/` behind auth.
   - The User-Agent carries no personal contact details. Keep it that way.
 - **i18n:** every UI string goes through `t('English text')`. Add the Turkish version to `src/tr.ts`. Static HTML uses `data-t`.
 

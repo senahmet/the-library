@@ -41,6 +41,7 @@ Put any of these in a `.env` file next to `compose.yaml` (see `.env.example`):
 | `TRUST_PROXY` | (off) | Express `trust proxy` value, e.g. `uniquelocal` behind Caddy/nginx/Traefik |
 | `COOKIE_SECURE` | `auto` | `true` forces the HTTPS-only cookie flag; `auto` sets it when the request came over HTTPS |
 | `SESSION_DAYS` | `30` | How long a sign-in lasts |
+| `GOOGLE_BOOKS_API_KEY` | (none) | Google Books API key; when set, ISBN lookups fall back to Google Books if Open Library has no record (or no cover/description) |
 
 Inside the container the app also reads `PORT` (3001), `HOST` (0.0.0.0) and `LIBRARY_DATA_DIR` (`/data`).
 
@@ -106,7 +107,7 @@ npm run build && npm start # production build served on http://127.0.0.1:3001
 | `server/auth.ts` | Accounts, sessions, sign-in throttle |
 | `server/passwd.ts` | The `library-passwd` command |
 | `server/db.ts` | SQLite storage |
-| `server/isbn.ts` | Open Library lookup and cover cache |
+| `server/isbn.ts` | Open Library / Google Books lookup and cover cache |
 | `test/` | `node:test` suite |
 | `Dockerfile`, `docker/`, `compose.yaml` | Container image and deployment |
 
@@ -118,7 +119,7 @@ Everything except `/api/health`, `/api/login`, `/api/logout` and `/api/me` needs
 - `GET /api/library` returns `{ categories, books, articles }`
 - `POST /api/changes` applies `{ shelves?, books?: { put?, del? }, articles?: { put?, del? } }` in one transaction
 - `GET` / `PUT /api/settings`
-- `GET /api/isbn/:isbn` looks up a book on Open Library and caches its cover under `/api/covers/`
+- `GET /api/isbn/:isbn` looks up a book on Open Library (then Google Books, if a key is set) and caches its cover under `/api/covers/`
 
 ## Bringing over the artifact's data
 

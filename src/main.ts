@@ -649,7 +649,7 @@ function formBook(b: any) {
       <span class="small isbnMsg">${esc(t('Type an ISBN, or scan a photo of the barcode, to fill in the details.'))}</span></div>
     <div class="coverEd"><img alt="" class="cvPrev" src="${esc(coverURL(b))}"><div class="fg" style="grid-template-columns:minmax(0,1fr)">
       <input type="hidden" name="cover" value="${esc(cover)}">
-      ${L('Cover image URL', `<input class="in cvUrl" type="url" placeholder="${isData ? esc(t('Uploaded image')) : isCached ? esc(t('Cover from Open Library')) : 'https://…'}" value="${isData || isCached ? '' : esc(cover)}">`)}
+      ${L('Cover image URL', `<input class="in cvUrl" type="url" placeholder="${isData ? esc(t('Uploaded image')) : isCached ? esc(t('Cover from ISBN lookup')) : 'https://…'}" value="${isData || isCached ? '' : esc(cover)}">`)}
       <div class="row2 wrap"><label class="btn sm">${esc(t('Upload image'))}<input type="file" accept="image/*" class="cvFile" hidden></label><button type="button" class="btn sm" data-x="cvClear">${esc(t('Use generated cover'))}</button></div>
       <span class="small">${esc(t('Uploaded images are stored with the book. Pictures from other websites may not display inside this page.'))}</span></div></div>
     ${L('Title', I('title', b.title, 'text', 'required'), 'wide')}${L('Author', I('author', b.author))}${L('Shelf', `<select class="in" name="categoryId">${catOpts}</select>`)}
